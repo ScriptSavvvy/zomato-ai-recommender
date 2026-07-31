@@ -120,6 +120,12 @@ http://localhost:8000/health
 http://localhost:8000/docs
 ```
 
+For hosted Render deployment, generate the restaurant cache during the build step so the first web request does not have to download and normalize the Hugging Face dataset:
+
+```bash
+pip install -r requirements.txt && PYTHONPATH=src python -c "from zomato_recommender.data.ingestion import load_restaurants; print(len(load_restaurants(use_cache=True)))"
+```
+
 Example request:
 
 ```powershell

@@ -3,7 +3,7 @@ services:
     name: zomato-ai-recommender
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && PYTHONPATH=src python -c "from zomato_recommender.data.ingestion import load_restaurants; print(len(load_restaurants(use_cache=True)))"
     startCommand: uvicorn zomato_recommender.presentation.api:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
