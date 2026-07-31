@@ -1,0 +1,38 @@
+[
+  {
+    "Restaurant Name": "Pasta House",
+    "City": "Bangalore",
+    "Cuisines": "Italian, Cafe",
+    "Approx_Cost(for two people)": "900",
+    "Rate": "4.5/5",
+    "Votes": "100",
+    "Rest_Type": "Casual Dining",
+    "Highlights": "Family Friendly, Quick Service"
+  },
+  {
+    "Restaurant Name": "Cafe Roma",
+    "City": "Bangalore",
+    "Cuisines": "Italian",
+    "Approx_Cost(for two people)": "1200",
+    "Rate": "4.2",
+    "Votes": "300",
+    "Rest_Type": "Casual Dining",
+    "Highlights": "Family Friendly"
+  },
+  {
+    "Restaurant Name": "Dragon Bowl",
+    "City": "Delhi",
+    "Cuisines": "Chinese",
+    "Approx_Cost(for two people)": "500",
+    "Rate": "3.9",
+    "Votes": "91"
+  },
+  {
+    "Restaurant Name": "Budget Bites",
+    "City": "Bangalore",
+    "Cuisines": "North Indian",
+    "Approx_Cost(for two people)": "350",
+    "Rate": "4.0",
+    "Votes": "200"
+  }
+]
