@@ -95,8 +95,13 @@ copy .env.example .env
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `OPENAI_API_KEY` | No | empty | Enables LLM ranking and explanations when provided. |
+| `LLM_PROVIDER` | No | `openai` | LLM provider: `openai`, `groq`, or `gemini`. |
+| `OPENAI_API_KEY` | No | empty | Enables OpenAI ranking when `LLM_PROVIDER=openai`. |
 | `OPENAI_MODEL` | No | `gpt-4.1-mini` | OpenAI model used by the LLM client. |
+| `GROQ_API_KEY` | No | empty | Enables Groq ranking when `LLM_PROVIDER=groq`. |
+| `GROQ_MODEL` | No | `llama-3.3-70b-versatile` | Groq model used by the OpenAI-compatible client. |
+| `GEMINI_API_KEY` | No | empty | Enables Gemini ranking when `LLM_PROVIDER=gemini`. |
+| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Gemini model used by the OpenAI-compatible client. |
 | `DATASET_NAME` | No | `ManikaSaini/zomato-restaurant-recommendation` | Hugging Face dataset name. |
 | `CACHE_PATH` | No | `.cache/zomato_cleaned.json` | Local normalized restaurant cache path. |
 | `MAX_LLM_CANDIDATES` | No | `15` | Maximum filtered candidates sent to the LLM. |
@@ -104,7 +109,7 @@ copy .env.example .env
 | `LLM_TIMEOUT_SECONDS` | No | `30` | LLM request timeout. |
 | `LOG_LEVEL` | No | `WARNING` | Logging level for normal runs. Use `DEBUG` or CLI `--verbose` for diagnostics. |
 
-`OPENAI_API_KEY` is optional. Without it, the app still works using deterministic ranking and fallback explanations.
+Provider API keys are optional. Without the active provider key, the app still works using deterministic ranking and fallback explanations.
 
 ## Prepare Data
 

@@ -31,8 +31,13 @@ Edit `.env` as needed.
 
 | Variable | Purpose |
 | --- | --- |
-| `OPENAI_API_KEY` | Enables LLM ranking. Leave empty for deterministic fallback mode. |
+| `LLM_PROVIDER` | Selects `openai`, `groq`, or `gemini`. |
+| `OPENAI_API_KEY` | Enables OpenAI ranking. Leave empty for deterministic fallback mode. |
 | `OPENAI_MODEL` | Model name used by the OpenAI client. |
+| `GROQ_API_KEY` | Enables Groq ranking through the OpenAI-compatible API. |
+| `GROQ_MODEL` | Groq model name. |
+| `GEMINI_API_KEY` | Enables Gemini ranking through the OpenAI-compatible API. |
+| `GEMINI_MODEL` | Gemini model name. |
 | `DATASET_NAME` | Hugging Face dataset identifier. |
 | `CACHE_PATH` | Local normalized JSON cache path. |
 | `MAX_LLM_CANDIDATES` | Candidate limit for LLM prompts. |

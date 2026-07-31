@@ -19,33 +19,37 @@ class LLMClient(Protocol):
 
 
 class OpenAILLMClient:
-    """OpenAI-backed LLM client.
+    """OpenAI-compatible LLM client.
 
-    The implementation uses Chat Completions with JSON mode for broad SDK
-    compatibility.
+    Supports OpenAI, Groq, and Gemini through OpenAI-compatible chat
+    completions.
     """
 
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
-        if not self.settings.openai_api_key:
-            raise LLMError("OPENAI_API_KEY is not configured")
+        if not self.settings.active_api_key:
+            raise LLMError(f"{self.settings.llm_provider} API key is not configured")
 
         try:
             from openai import OpenAI
         except ModuleNotFoundError as exc:
             raise LLMError("The 'openai' package is required for LLM recommendations") from exc
 
-        self._client = OpenAI(
-            api_key=self.settings.openai_api_key,
-            timeout=self.settings.llm_timeout_seconds,
-        )
+        client_kwargs = {
+            "api_key": self.settings.active_api_key,
+            "timeout": self.settings.llm_timeout_seconds,
+        }
+        if self.settings.active_base_url:
+            client_kwargs["base_url"] = self.settings.active_base_url
+
+        self._client = OpenAI(**client_kwargs)
 
     def complete_json(self, prompt: str) -> str:
-        """Call the configured OpenAI model and return response text."""
+        """Call the configured provider and return response text."""
 
         try:
             response = self._client.chat.completions.create(
-                model=self.settings.openai_model,
+                model=self.settings.active_model,
                 messages=[
                     {
                         "role": "system",
