@@ -14,6 +14,7 @@ Phase 6 is complete. The project includes:
 - CLI interface
 - Streamlit demo interface
 - FastAPI service interface
+- FastAPI-served desktop web interface
 - fixture-backed tests
 - lifecycle logging and configuration validation
 - setup, run, test, and deployment documentation
@@ -172,6 +173,12 @@ Run the FastAPI service:
 ```powershell
 $env:PYTHONPATH='src'
 uvicorn zomato_recommender.presentation.api:app --reload
+```
+
+Desktop web UI:
+
+```text
+http://localhost:8000/
 ```
 
 API docs:

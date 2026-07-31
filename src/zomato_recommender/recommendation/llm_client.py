@@ -48,17 +48,22 @@ class OpenAILLMClient:
         """Call the configured provider and return response text."""
 
         try:
-            response = self._client.chat.completions.create(
-                model=self.settings.active_model,
-                messages=[
+            request_kwargs = {
+                "model": self.settings.active_model,
+                "messages": [
                     {
                         "role": "system",
                         "content": "You return valid JSON for grounded restaurant recommendations.",
                     },
                     {"role": "user", "content": prompt},
                 ],
-                response_format={"type": "json_object"},
-                timeout=self.settings.llm_timeout_seconds,
+                "timeout": self.settings.llm_timeout_seconds,
+            }
+            if self.settings.llm_provider != "gemini":
+                request_kwargs["response_format"] = {"type": "json_object"}
+
+            response = self._client.chat.completions.create(
+                **request_kwargs,
             )
             content = response.choices[0].message.content
         except Exception as exc:

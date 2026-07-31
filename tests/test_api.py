@@ -43,6 +43,14 @@ def test_health_endpoint() -> None:
     assert response.json()["status"] == "ok"
 
 
+def test_web_app_root_serves_desktop_ui() -> None:
+    response = client().get("/")
+
+    assert response.status_code == 200
+    assert "Zomato AI Recommender" in response.text
+    assert "/static/app.js" in response.text
+
+
 def test_recommendations_endpoint_returns_results() -> None:
     response = client().post(
         "/recommendations",

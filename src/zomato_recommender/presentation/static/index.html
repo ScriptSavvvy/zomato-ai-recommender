@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Zomato AI Recommender</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon">X</span>Zomato AI Recommender</div>
+      <div class="global-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="globalSearch" type="search" placeholder="Search preferences..." aria-label="Search preferences">
+      </div>
+      <div class="top-actions">
+        <span id="apiStatus" class="status-pill status-checking">Checking...</span>
+        <button class="icon-button" type="button" title="Settings">⚙</button>
+        <button class="icon-button" type="button" title="History">↺</button>
+        <button class="icon-button" type="button" title="Notifications">!</button>
+        <div class="avatar" aria-label="User profile">AI</div>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="sidebar-title">
+          <h1>Filters</h1>
+          <p>Refine your AI search</p>
+        </div>
+
+        <form id="filtersForm" class="filters">
+          <label class="field">
+            <span><span class="field-icon">⌖</span>Location</span>
+            <input id="locationInput" name="location" list="locationsList" placeholder="Choose a location" required>
+            <datalist id="locationsList"></datalist>
+          </label>
+
+          <fieldset class="field">
+            <legend><span class="field-icon">▣</span>Budget</legend>
+            <div class="segments" role="group" aria-label="Budget">
+              <label><input type="radio" name="budget" value="" checked><span>Any</span></label>
+              <label><input type="radio" name="budget" value="low"><span>Low</span></label>
+              <label><input type="radio" name="budget" value="medium"><span>Medium</span></label>
+              <label><input type="radio" name="budget" value="high"><span>High</span></label>
+            </div>
+          </fieldset>
+
+          <label class="field">
+            <span><span class="field-icon">INR</span>Max cost</span>
+            <input id="maxCostInput" name="maxCost" type="number" min="1" step="50" placeholder="Optional">
+          </label>
+
+          <label class="field">
+            <span><span class="field-icon">♨</span>Cuisines</span>
+            <input id="cuisineInput" list="cuisinesList" placeholder="Type cuisine and press Enter">
+            <datalist id="cuisinesList"></datalist>
+          </label>
+          <div id="cuisineChips" class="chip-row" aria-live="polite"></div>
+
+          <label class="field rating-field">
+            <span><span class="field-icon">☆</span>Rating <strong id="ratingValue">4.0+</strong></span>
+            <input id="ratingInput" name="minimumRating" type="range" min="0" max="5" step="0.5" value="4">
+          </label>
+
+          <label class="field">
+            <span><span class="field-icon">#</span>Results</span>
+            <input id="resultCountInput" name="resultCount" type="number" min="1" max="20" value="5">
+          </label>
+
+          <label class="field">
+            <span><span class="field-icon">≡</span>Preferences</span>
+            <textarea id="preferencesInput" name="preferences" maxlength="500" rows="4" placeholder="quiet dinner, spicy food, family friendly"></textarea>
+          </label>
+
+          <div class="sidebar-actions">
+            <button id="submitButton" class="primary-button" type="submit">Find restaurants</button>
+            <button id="resetButton" class="secondary-button" type="button">Reset</button>
+          </div>
+          <p id="formMessage" class="form-message" role="status"></p>
+        </form>
+      </aside>
+
+      <main class="content" id="content">
+        <section id="initialState" class="center-state">
+          <div class="spark-card">✦</div>
+          <h2>Discover your next favorite meal</h2>
+          <p>Set your preferences in the sidebar, and let our AI curate a personalized list of dining experiences tailored to your taste, budget, and location.</p>
+          <button class="primary-button hero-action" type="button" data-focus-location>Start AI Search</button>
+          <div class="quick-starts">
+            <h3>Quick starts</h3>
+            <div class="quick-grid">
+              <button type="button" class="quick-card" data-quick="budget"><strong>High rated under budget</strong><span>Top spots that keep cost sensible.</span></button>
+              <button type="button" class="quick-card" data-quick="north"><strong>North Indian dinner</strong><span>Rich flavors for a hearty meal.</span></button>
+              <button type="button" class="quick-card" data-quick="cafe"><strong>Cafe-style places</strong><span>Chill vibes, coffee, and light bites.</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section id="loadingState" class="results-view hidden" aria-live="polite">
+          <div class="results-header">
+            <div>
+              <h2>Curating Recommendations</h2>
+              <p>Analyzing your filters and preferences...</p>
+            </div>
+            <span class="status-pill status-checking">Connecting to AI engine...</span>
+          </div>
+          <div class="cards-grid skeleton-grid" id="skeletonGrid"></div>
+        </section>
+
+        <section id="resultsState" class="results-view hidden">
+          <div id="noticeArea"></div>
+          <div class="results-header">
+            <div>
+              <h2>Recommended restaurants</h2>
+              <p id="summaryText"></p>
+              <div id="activeFilters" class="chip-row"></div>
+            </div>
+            <select id="sortSelect" aria-label="Sort restaurants">
+              <option value="best">Best Match</option>
+              <option value="rating">Rating</option>
+              <option value="costLow">Cost low to high</option>
+              <option value="costHigh">Cost high to low</option>
+            </select>
+          </div>
+          <div id="resultsGrid" class="cards-grid"></div>
+        </section>
+
+        <section id="emptyState" class="empty-state hidden">
+          <div class="empty-panel">
+            <div class="empty-visual">⌕</div>
+            <h2>No exact matches found</h2>
+            <p>We could not find any spots that match all your criteria. Try adjusting your filters to discover great alternatives.</p>
+            <h3>Helpful tips to broaden your search</h3>
+            <div class="tip-grid">
+              <button type="button" data-action="lower-rating">Lower minimum rating</button>
+              <button type="button" data-action="clear-cuisines">Remove cuisine filters</button>
+              <button type="button" data-action="increase-budget">Increase budget</button>
+            </div>
+            <button id="clearFiltersButton" class="secondary-button" type="button">Clear Filters</button>
+          </div>
+        </section>
+
+        <section id="errorState" class="center-state hidden">
+          <div class="error-visual">☁</div>
+          <h2>Connection Lost</h2>
+          <p id="errorText">Failed to connect to backend. Please check the FastAPI service and try again.</p>
+          <div class="state-actions">
+            <button id="retryButton" class="primary-button" type="button">Retry Connection</button>
+            <button class="secondary-button" type="button" data-focus-location>Update Filters</button>
+          </div>
+          <code id="errorCode">Error Code: SERVICE_UNAVAILABLE</code>
+        </section>
+      </main>
+    </div>
+
+    <div id="drawerOverlay" class="drawer-overlay hidden"></div>
+    <aside id="detailsDrawer" class="details-drawer hidden" aria-hidden="true" aria-label="Restaurant details">
+      <div class="drawer-top">
+        <span id="drawerRank" class="match-pill">Rank #1 Match</span>
+        <div>
+          <button class="icon-button" type="button" title="Bookmark">♡</button>
+          <button class="icon-button" type="button" title="Share">⌯</button>
+          <button id="closeDrawerButton" class="icon-button" type="button" title="Close">×</button>
+        </div>
+      </div>
+      <div class="drawer-hero">
+        <h2 id="drawerName"></h2>
+        <p id="drawerCuisine"></p>
+      </div>
+      <div class="drawer-stats">
+        <div><span>☆</span><strong id="drawerRating"></strong><small>Rating</small></div>
+        <div><span>⌖</span><strong id="drawerLocation"></strong><small>Location</small></div>
+      </div>
+      <div class="why-card">
+        <h3>Why AI chose this</h3>
+        <p id="drawerExplanation"></p>
+        <div class="score-row"><span>Overall Match Score</span><strong id="drawerScore">98%</strong></div>
+        <div class="score-bar"><span></span></div>
+        <ul id="drawerReasons"></ul>
+      </div>
+      <div class="drawer-actions">
+        <button class="secondary-button" type="button">View Menu</button>
+        <button class="primary-button" type="button">Book a Table</button>
+      </div>
+    </aside>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

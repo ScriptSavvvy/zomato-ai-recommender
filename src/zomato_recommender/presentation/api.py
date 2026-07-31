@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from zomato_recommender.config import Settings, get_settings
 from zomato_recommender.data.ingestion import DatasetLoadError, load_restaurants
@@ -15,6 +18,7 @@ from zomato_recommender.recommendation.engine import recommend_restaurants
 
 
 logger = logging.getLogger(__name__)
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 class ApiState:
@@ -51,6 +55,11 @@ def create_app(state: ApiState | None = None) -> FastAPI:
         description="Restaurant recommendations using structured filtering and optional LLM ranking.",
     )
     app.state.recommender_state = state
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def web_app() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
 
     @app.get("/health")
     def health() -> dict[str, object]:
