@@ -56,6 +56,18 @@ def test_location_matching_is_case_insensitive_and_partial() -> None:
     assert matches_location(restaurant, "INDIRANAGAR")
 
 
+def test_location_matching_uses_raw_address_for_city_searches() -> None:
+    restaurant = Restaurant(
+        id="restaurant_address",
+        name="Address Cafe",
+        location="Banashankari",
+        cuisines=["Cafe"],
+        raw={"address": "21st Main Road, Banashankari, Bangalore"},
+    )
+
+    assert matches_location(restaurant, "Bangalore")
+
+
 def test_cuisine_matching_supports_multiple_values_and_partial_matches() -> None:
     restaurant = RESTAURANTS[1]
 

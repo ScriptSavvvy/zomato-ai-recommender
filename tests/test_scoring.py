@@ -72,6 +72,22 @@ def test_score_restaurant_rewards_matching_signals() -> None:
     ]
 
 
+def test_score_restaurant_uses_raw_address_for_partial_city_match() -> None:
+    restaurant = Restaurant(
+        id="restaurant_address",
+        name="Address Cafe",
+        location="Banashankari",
+        cuisines=["Cafe"],
+        rating=4.0,
+        raw={"address": "21st Main Road, Banashankari, Bangalore"},
+    )
+    preferences = UserPreferences(location="Bangalore")
+
+    scored = score_restaurant(restaurant, preferences)
+
+    assert "partial location match" in scored.reasons
+
+
 def test_sort_scored_restaurants_uses_rating_and_votes_as_tie_breakers() -> None:
     preferences = UserPreferences(location="Bangalore")
     lower_confidence = score_restaurant(make_restaurant("Alpha", rating=4.2, votes=10), preferences)

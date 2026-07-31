@@ -10,6 +10,7 @@ from zomato_recommender.models import Restaurant, UserPreferences
 from zomato_recommender.recommendation.scoring import (
     ScoredRestaurant,
     budget_to_range,
+    location_match_values,
     normalize_match_text,
     score_restaurant,
     sort_scored_restaurants,
@@ -37,8 +38,10 @@ class CandidateSelection:
 
 def matches_location(restaurant: Restaurant, location: str) -> bool:
     requested = normalize_match_text(location)
-    candidate = normalize_match_text(restaurant.location)
-    return requested == candidate or requested in candidate or candidate in requested
+    return any(
+        requested == candidate or requested in candidate or candidate in requested
+        for candidate in location_match_values(restaurant)
+    )
 
 
 def matches_cuisine(restaurant: Restaurant, cuisines: list[str]) -> bool:

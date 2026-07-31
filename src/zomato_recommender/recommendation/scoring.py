@@ -63,13 +63,33 @@ def normalize_match_text(value: str) -> str:
     return re.sub(r"\s+", " ", value.casefold()).strip()
 
 
+def location_match_values(restaurant: Restaurant) -> list[str]:
+    """Return normalized location-related values for matching."""
+
+    values = [
+        restaurant.location,
+        str(restaurant.raw.get("location") or ""),
+        str(restaurant.raw.get("listed_in(city)") or ""),
+        str(restaurant.raw.get("city") or ""),
+        str(restaurant.raw.get("address") or ""),
+    ]
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        text = normalize_match_text(value)
+        if text and text not in seen:
+            normalized.append(text)
+            seen.add(text)
+    return normalized
+
+
 def score_location(restaurant: Restaurant, preferences: UserPreferences) -> tuple[float, str | None]:
     requested = normalize_match_text(preferences.location)
-    candidate = normalize_match_text(restaurant.location)
+    candidates = location_match_values(restaurant)
 
-    if requested == candidate:
+    if requested in candidates:
         return LOCATION_WEIGHT, "exact location match"
-    if requested in candidate or candidate in requested:
+    if any(requested in candidate or candidate in requested for candidate in candidates):
         return LOCATION_WEIGHT * 0.75, "partial location match"
     return 0.0, None
 
