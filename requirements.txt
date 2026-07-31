@@ -4,4 +4,6 @@ pydantic>=2.7.0
 python-dotenv>=1.0.0
 openai>=1.35.0
 streamlit>=1.37.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
 pytest>=8.2.0

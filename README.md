@@ -13,6 +13,7 @@ Phase 6 is complete. The project includes:
 - deterministic fallback when the LLM is unavailable
 - CLI interface
 - Streamlit demo interface
+- FastAPI service interface
 - fixture-backed tests
 - lifecycle logging and configuration validation
 - setup, run, test, and deployment documentation
@@ -37,6 +38,7 @@ src/
       normalization.py
       repository.py
     presentation/
+      api.py
       cli.py
       streamlit_app.py
     recommendation/
@@ -48,6 +50,7 @@ src/
 tests/
   fixtures/
     restaurants_sample.json
+  test_api.py
   test_cli.py
   test_config.py
   test_engine.py
@@ -164,6 +167,19 @@ $env:PYTHONPATH='src'
 streamlit run src/zomato_recommender/presentation/streamlit_app.py
 ```
 
+Run the FastAPI service:
+
+```powershell
+$env:PYTHONPATH='src'
+uvicorn zomato_recommender.presentation.api:app --reload
+```
+
+API docs:
+
+```text
+http://localhost:8000/docs
+```
+
 ## Sample Inputs
 
 ```powershell
@@ -202,6 +218,21 @@ When no exact match exists, the CLI displays a filter relaxation note.
 
 The Streamlit UI provides sidebar controls for location, budget, cuisine, minimum rating, result count, and additional preferences. It uses the same recommendation engine as the CLI and shows visible notes when filters are relaxed or deterministic fallback is used.
 
+## FastAPI Service
+
+The FastAPI service exposes:
+
+- `GET /health`
+- `POST /recommendations`
+- `GET /metadata/locations`
+- `GET /metadata/cuisines`
+
+Example request:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/recommendations -ContentType 'application/json' -Body '{"location":"Bangalore","budget":"medium","cuisines":["Italian"],"minimum_rating":4,"result_count":3}'
+```
+
 ## Test
 
 ```powershell
@@ -217,7 +248,7 @@ See [docs/deployment.md](docs/deployment.md) for local deployment, cache prepara
 
 ## Known Limitations
 
-- The implemented interfaces are CLI and Streamlit.
+- The implemented interfaces are CLI, Streamlit, and FastAPI.
 - Live ordering, delivery status, payments, and real-time availability are out of scope.
 - Distance ranking is unavailable unless the dataset provides reliable coordinates.
 - Additional preferences are matched only against available structured fields and tags.
@@ -226,7 +257,6 @@ See [docs/deployment.md](docs/deployment.md) for local deployment, cache prepara
 
 ## Future Improvements
 
-- Add FastAPI endpoints for service integration.
 - Add richer web UI polish and deployment hosting.
 - Add vector search for semantic preference matching.
 - Add user profiles and personalization.

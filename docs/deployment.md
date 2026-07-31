@@ -1,6 +1,6 @@
 # Deployment Guide: Zomato AI Restaurant Recommender
 
-This guide explains how to install, configure, run, test, and operate the project locally. The current implemented surfaces are the CLI and a Streamlit demo. FastAPI is documented as a future deployment option.
+This guide explains how to install, configure, run, test, and operate the project locally. The current implemented surfaces are the CLI, a Streamlit demo, and a FastAPI service.
 
 ## 1. Runtime Requirements
 
@@ -106,7 +106,27 @@ Default local URL:
 http://localhost:8501
 ```
 
-## 7. Test Before Release
+## 7. Run the FastAPI Service
+
+```powershell
+$env:PYTHONPATH='src'
+uvicorn zomato_recommender.presentation.api:app --reload
+```
+
+Service URLs:
+
+```text
+http://localhost:8000/health
+http://localhost:8000/docs
+```
+
+Example request:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/recommendations -ContentType 'application/json' -Body '{"location":"Bangalore","budget":"medium","cuisines":["Italian"],"minimum_rating":4,"result_count":3}'
+```
+
+## 8. Test Before Release
 
 ```powershell
 $env:PYTHONPATH='src'
@@ -117,10 +137,10 @@ python -m compileall -q src tests
 Expected result:
 
 ```text
-44 passed
+57 passed
 ```
 
-## 8. Operational Checks
+## 9. Operational Checks
 
 Before sharing or deploying:
 
@@ -129,11 +149,12 @@ Before sharing or deploying:
 - Confirm the cache can be generated from the Hugging Face dataset.
 - Confirm CLI returns recommendations for a normal query.
 - Confirm Streamlit starts and renders the preference controls.
+- Confirm FastAPI starts and `/health` returns `status=ok`.
 - Confirm CLI returns a clear no-result response for impossible preferences.
 - Confirm no API keys are logged.
 - Confirm `--verbose` logs data loading, filtering, relaxation, and fallback events.
 
-## 9. Fallback Behavior
+## 10. Fallback Behavior
 
 The system remains usable when:
 
@@ -145,9 +166,9 @@ The system remains usable when:
 
 In these cases, the recommendation engine uses deterministic filtering, scoring, and explanations.
 
-## 10. Deployment Options
+## 11. Deployment Options
 
-### 10.1 Local CLI
+### 11.1 Local CLI
 
 Best for the current project state.
 
@@ -155,15 +176,13 @@ Best for the current project state.
 - Generate cache.
 - Run `python -m zomato_recommender.app` or `zomato-recommender`.
 
-### 10.2 Streamlit Demo
+### 11.2 Streamlit Demo
 
 The Streamlit demo is implemented and can be run locally. For hosted deployment, configure environment variables in the hosting provider and make sure the dataset cache can be generated or persisted.
 
-### 10.3 FastAPI Future Option
+### 11.3 FastAPI Service
 
-Add `fastapi` and `uvicorn` to dependencies and implement `src/zomato_recommender/presentation/api.py`.
-
-Recommended endpoints:
+Implemented endpoints:
 
 - `GET /health`
 - `POST /recommendations`
@@ -178,16 +197,16 @@ Production concerns:
 - avoid logging full free-text preferences
 - add monitoring for latency, errors, and fallback rate
 
-## 11. Known Limitations
+## 12. Known Limitations
 
-- CLI and Streamlit are implemented; FastAPI is not implemented yet.
+- CLI, Streamlit, and FastAPI are implemented.
 - Restaurant availability and live Zomato data are not included.
 - Additional preferences depend on fields available in the dataset.
 - Location matching is text-based, not coordinate-based.
 - The generated cache can be large.
 - LLM quality depends on the configured model and available candidate data.
 
-## 12. Release Checklist
+## 13. Release Checklist
 
 - `pytest` passes.
 - `python -m compileall -q src tests` passes.
@@ -196,4 +215,5 @@ Production concerns:
 - `.cache/` and `.env` are ignored by Git.
 - Sample CLI command returns recommendations.
 - Streamlit demo starts locally.
+- FastAPI service starts locally.
 - No secrets are committed.
