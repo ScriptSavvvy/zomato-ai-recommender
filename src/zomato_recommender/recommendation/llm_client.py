@@ -62,7 +62,7 @@ class OpenAILLMClient:
             )
             content = response.choices[0].message.content
         except Exception as exc:
-            raise LLMError("LLM request failed") from exc
+            raise LLMError(f"LLM request failed: {exc}") from exc
 
         if not content:
             raise LLMError("LLM returned an empty response")

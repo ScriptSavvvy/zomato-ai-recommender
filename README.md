@@ -101,7 +101,7 @@ copy .env.example .env
 | `GROQ_API_KEY` | No | empty | Enables Groq ranking when `LLM_PROVIDER=groq`. |
 | `GROQ_MODEL` | No | `llama-3.3-70b-versatile` | Groq model used by the OpenAI-compatible client. |
 | `GEMINI_API_KEY` | No | empty | Enables Gemini ranking when `LLM_PROVIDER=gemini`. |
-| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Gemini model used by the OpenAI-compatible client. |
+| `GEMINI_MODEL` | No | `gemini-3.6-flash` | Gemini model used by the OpenAI-compatible client. |
 | `DATASET_NAME` | No | `ManikaSaini/zomato-restaurant-recommendation` | Hugging Face dataset name. |
 | `CACHE_PATH` | No | `.cache/zomato_cleaned.json` | Local normalized restaurant cache path. |
 | `MAX_LLM_CANDIDATES` | No | `15` | Maximum filtered candidates sent to the LLM. |

@@ -64,7 +64,7 @@ class Settings:
     groq_api_key: str | None = None
     groq_model: str = "llama-3.3-70b-versatile"
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.6-flash"
     max_llm_candidates: int = 15
     default_result_count: int = 5
     llm_timeout_seconds: int = 30
@@ -121,7 +121,7 @@ def get_settings() -> Settings:
         groq_api_key=os.getenv("GROQ_API_KEY") or None,
         groq_model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
         gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.6-flash"),
         max_llm_candidates=_read_int("MAX_LLM_CANDIDATES", 15),
         default_result_count=_read_int("DEFAULT_RESULT_COUNT", 5),
         llm_timeout_seconds=_read_int("LLM_TIMEOUT_SECONDS", 30),
