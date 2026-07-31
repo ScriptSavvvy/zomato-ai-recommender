@@ -12,6 +12,7 @@ Phase 6 is complete. The project includes:
 - grounded LLM prompt generation and response validation
 - deterministic fallback when the LLM is unavailable
 - CLI interface
+- Streamlit demo interface
 - fixture-backed tests
 - lifecycle logging and configuration validation
 - setup, run, test, and deployment documentation
@@ -37,6 +38,7 @@ src/
       repository.py
     presentation/
       cli.py
+      streamlit_app.py
     recommendation/
       engine.py
       filtering.py
@@ -56,6 +58,7 @@ tests/
   test_observability.py
   test_prompt_builder.py
   test_scoring.py
+  test_streamlit_app.py
 .env.example
 pyproject.toml
 requirements.txt
@@ -149,6 +152,13 @@ If installed with `pip install -e .[dev]`, use the console command:
 zomato-recommender --location Bangalore --budget medium --cuisine Italian --minimum-rating 4 --results 3
 ```
 
+Run the Streamlit demo:
+
+```powershell
+$env:PYTHONPATH='src'
+streamlit run src/zomato_recommender/presentation/streamlit_app.py
+```
+
 ## Sample Inputs
 
 ```powershell
@@ -183,6 +193,10 @@ AI explanations are unavailable right now, so these results are ranked using str
 
 When no exact match exists, the CLI displays a filter relaxation note.
 
+## Streamlit Demo
+
+The Streamlit UI provides sidebar controls for location, budget, cuisine, minimum rating, result count, and additional preferences. It uses the same recommendation engine as the CLI and shows visible notes when filters are relaxed or deterministic fallback is used.
+
 ## Test
 
 ```powershell
@@ -198,7 +212,7 @@ See [docs/deployment.md](docs/deployment.md) for local deployment, cache prepara
 
 ## Known Limitations
 
-- The first interface is CLI-only.
+- The implemented interfaces are CLI and Streamlit.
 - Live ordering, delivery status, payments, and real-time availability are out of scope.
 - Distance ranking is unavailable unless the dataset provides reliable coordinates.
 - Additional preferences are matched only against available structured fields and tags.
@@ -208,7 +222,7 @@ See [docs/deployment.md](docs/deployment.md) for local deployment, cache prepara
 ## Future Improvements
 
 - Add FastAPI endpoints for service integration.
-- Add Streamlit or web UI for demos.
+- Add richer web UI polish and deployment hosting.
 - Add vector search for semantic preference matching.
 - Add user profiles and personalization.
 - Add review sentiment analysis.
